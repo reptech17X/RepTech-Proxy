@@ -1,0 +1,334 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>PHANTOM PROXY</title>
+
+<style>
+:root {
+  --bg: #090711;
+  --panel: #120e1e;
+  --purple: #9b5cff;
+  --bright: #bd91ff;
+  --text: #eee8fa;
+  --muted: #81768f;
+  --border: #292039;
+}
+
+* {
+  box-sizing: border-box;
+  margin: 0;
+  padding: 0;
+}
+
+body {
+  background: var(--bg);
+  color: var(--text);
+  font-family: Inter, Arial, sans-serif;
+  min-height: 100vh;
+}
+
+header {
+  height: 76px;
+  border-bottom: 1px solid var(--border);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 0 7%;
+}
+
+.brand {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  font-weight: 800;
+  letter-spacing: 2px;
+  font-size: 17px;
+}
+
+.logo {
+  color: var(--purple);
+  font-size: 28px;
+}
+
+.version {
+  color: var(--muted);
+  font-size: 11px;
+}
+
+.status {
+  color: #c19aff;
+  font-size: 11px;
+  letter-spacing: 1px;
+}
+
+.status::before {
+  content: "";
+  display: inline-block;
+  width: 7px;
+  height: 7px;
+  background: #9b5cff;
+  border-radius: 50%;
+  margin-right: 8px;
+}
+
+main {
+  width: min(850px, 90%);
+  margin: 90px auto;
+}
+
+.hero {
+  text-align: center;
+  margin-bottom: 45px;
+}
+
+.hero h1 {
+  font-size: clamp(35px, 7vw, 58px);
+  letter-spacing: 5px;
+  background: linear-gradient(90deg, #fff, #a66aff);
+  background-clip: text;
+  color: transparent;
+}
+
+.hero p {
+  color: var(--muted);
+  margin-top: 13px;
+  font-size: 14px;
+}
+
+.search-panel {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 14px;
+  padding: 25px;
+  box-shadow: 0 15px 60px #0008;
+}
+
+.label {
+  color: var(--bright);
+  font-size: 11px;
+  letter-spacing: 2px;
+  margin-bottom: 14px;
+}
+
+.input-row {
+  display: flex;
+  gap: 10px;
+}
+
+input {
+  min-width: 0;
+  flex: 1;
+  background: #090711;
+  border: 1px solid var(--border);
+  padding: 16px;
+  border-radius: 8px;
+  color: white;
+  outline: none;
+  font-size: 14px;
+}
+
+input:focus {
+  border-color: var(--purple);
+}
+
+button {
+  background: var(--purple);
+  border: none;
+  color: white;
+  padding: 0 24px;
+  border-radius: 8px;
+  font-weight: bold;
+  cursor: pointer;
+  transition: .2s;
+}
+
+button:hover {
+  background: #b17bff;
+  transform: translateY(-2px);
+}
+
+button:disabled {
+  opacity: .6;
+  cursor: wait;
+  transform: none;
+}
+
+.notice {
+  color: var(--muted);
+  font-size: 11px;
+  margin-top: 13px;
+}
+
+.dashboard {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 15px;
+  margin-top: 25px;
+}
+
+.card {
+  background: var(--panel);
+  border: 1px solid var(--border);
+  padding: 22px;
+  border-radius: 12px;
+  min-height: 125px;
+}
+
+.card h3 {
+  color: var(--muted);
+  font-size: 11px;
+  letter-spacing: 1.5px;
+  margin-bottom: 17px;
+}
+
+.card strong {
+  font-size: 17px;
+}
+
+.purple {
+  color: var(--bright);
+}
+
+.activity {
+  margin-top: 20px;
+  background: var(--panel);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+  padding: 22px;
+}
+
+.activity h3 {
+  font-size: 12px;
+  letter-spacing: 1px;
+  margin-bottom: 20px;
+}
+
+.log {
+  color: var(--muted);
+  font-size: 12px;
+  padding: 10px 0;
+  border-top: 1px solid var(--border);
+}
+
+footer {
+  text-align: center;
+  color: #554b64;
+  font-size: 11px;
+  padding: 35px;
+}
+
+@media(max-width: 550px) {
+  header { padding: 0 5%; }
+  main { margin: 55px auto; }
+  .input-row { flex-direction: column; }
+  button { padding: 15px; }
+  .dashboard { grid-template-columns: 1fr; }
+}
+</style>
+</head>
+
+<body>
+
+<header>
+  <div class="brand">
+    <span class="logo">◈</span>
+    PHANTOM PROXY
+    <span class="version">v0.1</span>
+  </div>
+  <div class="status">INTERFACE ONLINE</div>
+</header>
+
+<main>
+
+  <section class="hero">
+    <h1>PHANTOM PROXY</h1>
+    <p>A new gateway to the web.</p>
+  </section>
+
+  <section class="search-panel">
+    <div class="label">DESTINATION ADDRESS</div>
+
+    <form class="input-row" id="proxyForm">
+      <input
+        id="urlInput"
+        type="url"
+        placeholder="https://example.com"
+        required
+      >
+      <button id="connectBtn" type="submit">
+        CONNECT →
+      </button>
+    </form>
+
+    <p class="notice" id="notice">
+      Interface preview · Proxy engine not connected.
+    </p>
+  </section>
+
+  <section class="dashboard">
+    <div class="card">
+      <h3>CONNECTION STATUS</h3>
+      <strong class="purple" id="connection">
+        DISCONNECTED
+      </strong>
+    </div>
+
+    <div class="card">
+      <h3>PROXY ENGINE</h3>
+      <strong>NOT INSTALLED</strong>
+    </div>
+  </section>
+
+  <section class="activity">
+    <h3>◈ ACTIVITY LOG</h3>
+    <div class="log" id="activity">
+      [SYSTEM] PHANTOM PROXY initialized.
+    </div>
+  </section>
+
+</main>
+
+<footer>
+  PHANTOM PROXY © 2026 · DEVELOPMENT BUILD
+</footer>
+
+<script>
+const form = document.getElementById("proxyForm");
+const input = document.getElementById("urlInput");
+const connection = document.getElementById("connection");
+const activity = document.getElementById("activity");
+const notice = document.getElementById("notice");
+const button = document.getElementById("connectBtn");
+
+form.addEventListener("submit", (event) => {
+  event.preventDefault();
+
+  const url = input.value.trim();
+
+  try {
+    const parsed = new URL(url);
+
+    if (!["http:", "https:"].includes(parsed.protocol)) {
+      throw new Error("Unsupported protocol");
+    }
+
+    connection.textContent = "ENGINE OFFLINE";
+    notice.textContent =
+      "Destination validated. Proxy engine is not connected.";
+
+    activity.textContent =
+      "[SYSTEM] Destination entered: " + parsed.hostname;
+
+  } catch {
+    connection.textContent = "INVALID URL";
+    notice.textContent = "Please enter a valid HTTP or HTTPS URL.";
+    activity.textContent = "[ERROR] Invalid destination.";
+  }
+});
+</script>
+
+</body>
+</html>
