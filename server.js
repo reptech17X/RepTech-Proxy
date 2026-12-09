@@ -10,26 +10,20 @@ dotenv.config();
 
 const app = express();
 const PORT = Number(process.env.PORT) || 3000;
-const MAX_BYTES = 1_000_000;
-const TIMEOUT_MS = 10000;
 
-const allowedHosts = new Set(
-  (process.env.ALLOWED_HOSTS || "")
-    .split(",")
-    .map((host) => host.trim().toLowerCase())
-    .filter(Boolean)
-);
+const MAX_BYTES = 1_000_000;
+const TIMEOUT_MS = 10_000;
 
 app.disable("x-powered-by");
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static(path.join(__dirname, "public")));
 
+// Reject private, reserved, loopback and non-public IP addresses.
 function isPrivateAddress(address) {
   const version = net.isIP(address);
 
   if (version === 4) {
-    const p = address.split(".").map(Number);
-    const [a, b, c] = p;
+    const [a, b, c] = address.split(".").map(Number);
 
     return (
       a === 0 ||
@@ -39,26 +33,34 @@ function isPrivateAddress(address) {
       (a === 100 && b >= 64 && b <= 127) ||
       (a === 169 && b === 254) ||
       (a === 172 && b >= 16 && b <= 31) ||
-      (a === 192 && (b === 168 || (b === 0 && c === 0) ||
-        (b === 0 && c === 2))) ||
-      (a === 198 && (b === 18 || b === 19 ||
-        (b === 51 && c === 100))) ||
+      (a === 192 && (
+        b === 0 ||
+        (b === 88 && c === 99) ||
+        b === 168
+      )) ||
+      (a === 198 && (b === 18 || b === 19 || b === 51 && c === 100)) ||
       (a === 203 && b === 0 && c === 113)
     );
   }
 
   if (version === 6) {
     const normalized = address.toLowerCase();
+    const groups = normalized.split(":");
+    const firstGroup = parseInt(groups[0] || "0", 16);
+    const secondGroup = parseInt(groups[1] || "0", 16);
 
-    // Only permit globally routable 2000::/3 addresses.
-    const firstGroup = parseInt(normalized.split(":")[0] || "0", 16);
-
+    // Permit only IPv6 global-unicast space (2000::/3).
     if (firstGroup < 0x2000 || firstGroup > 0x3fff) {
       return true;
     }
 
-    // Documentation-only IPv6 range.
-    if (normalized.startsWith("2001:db8:")) {
+    // Reject special-purpose and documentation ranges.
+    if (
+      (firstGroup === 0x2001 && secondGroup <= 0x01ff) ||
+      normalized.startsWith("2001:db8:") ||
+      firstGroup === 0x2002 ||
+      (firstGroup === 0x3fff && secondGroup <= 0x0fff)
+    ) {
       return true;
     }
 
@@ -89,16 +91,30 @@ async function validateTarget(rawUrl) {
     throw new Error("Only the standard HTTPS port is supported.");
   }
 
-  const hostname = target.hostname.toLowerCase();
+  const hostname = target.hostname.replace(/^\[|\]$/g, "").toLowerCase();
 
-  if (!allowedHosts.has(hostname)) {
-    throw new Error("This host is not on the configured allowlist.");
+  if (
+    !hostname ||
+    hostname.endsWith(".localhost") ||
+    hostname.endsWith(".local") ||
+    hostname.endsWith(".internal")
+  ) {
+    throw new Error("This destination is not permitted.");
   }
 
   let records;
 
   try {
-    records = await dns.lookup(hostname, { all: true });
+    const ipVersion = net.isIP(hostname);
+
+    if (ipVersion) {
+      records = [{ address: hostname, family: ipVersion }];
+    } else {
+      records = await dns.lookup(hostname, {
+        all: true,
+        verbatim: true
+      });
+    }
   } catch {
     throw new Error("The destination could not be resolved.");
   }
@@ -110,10 +126,10 @@ async function validateTarget(rawUrl) {
     throw new Error("The destination address is not permitted.");
   }
 
-  return { target, records };
+  return { target, hostname, records };
 }
 
-function requestTarget(target, records) {
+function requestTarget(target, hostname, records) {
   return new Promise((resolve, reject) => {
     let settled = false;
     let totalBytes = 0;
@@ -121,6 +137,7 @@ function requestTarget(target, records) {
 
     const finish = (error, result) => {
       if (settled) return;
+
       settled = true;
       clearTimeout(timer);
 
@@ -128,19 +145,12 @@ function requestTarget(target, records) {
       else resolve(result);
     };
 
-    const timer = setTimeout(() => {
-      request.destroy();
-      finish(new Error("REQUEST_TIMEOUT"));
-    }, TIMEOUT_MS);
-
-    const pinnedLookup = (hostname, options, callback) => {
+    const pinnedLookup = (requestedHostname, options, callback) => {
       const matching = options.family
         ? records.filter((record) => record.family === options.family)
         : records;
 
-      const selected = matching[0];
-
-      if (!selected) {
+      if (!matching.length) {
         return callback(new Error("No validated address available."));
       }
 
@@ -148,18 +158,21 @@ function requestTarget(target, records) {
         return callback(null, matching);
       }
 
+      const selected = matching[0];
+
       callback(null, selected.address, selected.family);
     };
 
     const request = https.request(
       {
-        hostname: target.hostname,
+        hostname,
         port: 443,
         path: target.pathname + target.search,
         method: "GET",
         lookup: pinnedLookup,
+        servername: net.isIP(hostname) ? undefined : hostname,
         headers: {
-          "User-Agent": "RepTech/0.5.0",
+          "User-Agent": "RepTech/0.6.0",
           "Accept": "text/html,text/plain,application/json"
         }
       },
@@ -167,8 +180,10 @@ function requestTarget(target, records) {
         const status = response.statusCode || 502;
         const contentType = response.headers["content-type"] || "";
 
+        // Redirects are deliberately not followed.
         if (status >= 300 && status < 400) {
           response.resume();
+
           return finish(null, {
             status,
             contentType,
@@ -195,7 +210,10 @@ function requestTarget(target, records) {
           response.headers["content-length"] || 0
         );
 
-        if (declaredLength > MAX_BYTES) {
+        if (
+          Number.isFinite(declaredLength) &&
+          declaredLength > MAX_BYTES
+        ) {
           response.resume();
           return finish(new Error("RESPONSE_TOO_LARGE"));
         }
@@ -224,6 +242,11 @@ function requestTarget(target, records) {
       }
     );
 
+    const timer = setTimeout(() => {
+      request.destroy();
+      finish(new Error("REQUEST_TIMEOUT"));
+    }, TIMEOUT_MS);
+
     request.on("error", (error) => finish(error));
     request.end();
   });
@@ -232,7 +255,7 @@ function requestTarget(target, records) {
 app.get("/api/status", (req, res) => {
   res.json({
     name: "RepTech",
-    version: "0.5.0",
+    version: "0.6.0",
     status: "online",
     engine: "Express"
   });
@@ -242,7 +265,9 @@ app.post("/api/proxy", async (req, res) => {
   const { url } = req.body || {};
 
   if (typeof url !== "string" || !url.trim()) {
-    return res.status(400).json({ error: "A URL is required." });
+    return res.status(400).json({
+      error: "A URL is required."
+    });
   }
 
   let validated;
@@ -250,12 +275,15 @@ app.post("/api/proxy", async (req, res) => {
   try {
     validated = await validateTarget(url.trim());
   } catch (error) {
-    return res.status(403).json({ error: error.message });
+    return res.status(403).json({
+      error: error.message
+    });
   }
 
   try {
     const result = await requestTarget(
       validated.target,
+      validated.hostname,
       validated.records
     );
 
@@ -292,5 +320,5 @@ app.post("/api/proxy", async (req, res) => {
 });
 
 app.listen(PORT, () => {
-  console.log(`RepTech v0.5.0 running on port ${PORT}`);
+  console.log(`RepTech v0.6.0 running on port ${PORT}`);
 });
