@@ -13,6 +13,8 @@ const allowedHosts = new Set(
     .filter(Boolean)
 );
 
+console.log("Allowed hosts:", [...allowedHosts]);
+
 app.use(express.json({ limit: "10kb" }));
 app.use(express.static("public"));
 
