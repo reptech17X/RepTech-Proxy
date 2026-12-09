@@ -1,9 +1,9 @@
 
 {
-  "name": "phantom-proxy",
-  "version": "0.2.0",
+  "name": "reptech-proxy",
+  "version": "0.3.0",
   "private": true,
-  "description": "PHANTOM PROXY web application",
+  "description": "RepTech web application",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",

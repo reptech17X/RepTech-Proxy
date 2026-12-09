@@ -19,8 +19,8 @@ app.use(express.static("public"));
 // Engine status
 app.get("/api/status", (req, res) => {
   res.json({
-    name: "PHANTOM PROXY",
-    version: "0.2.0",
+    name: "RepTech",
+    version: "0.3.0",
     status: "online",
     engine: "Express"
   });
@@ -66,7 +66,7 @@ app.post("/api/proxy", async (req, res) => {
       redirect: "error",
       signal: controller.signal,
       headers: {
-        "User-Agent": "PHANTOM-PROXY/0.2"
+        "User-Agent": "RepTech/0.3.0"
       }
     });
 
@@ -134,6 +134,6 @@ app.post("/api/proxy", async (req, res) => {
 // Start server
 app.listen(PORT, () => {
   console.log(
-    `PHANTOM PROXY running at http://localhost:${PORT}`
+    `RepTech running at http://localhost:${PORT}`
   );
 });
