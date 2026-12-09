@@ -19,9 +19,7 @@
       --danger: #ff7777;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     body {
       margin: 0;
@@ -47,9 +45,7 @@
       letter-spacing: 2px;
     }
 
-    .brand span {
-      color: var(--silver);
-    }
+    .brand span { color: var(--silver); }
 
     .status {
       display: flex;
@@ -117,9 +113,7 @@
       font-size: 14px;
     }
 
-    input:focus {
-      border-color: var(--silver);
-    }
+    input:focus { border-color: var(--silver); }
 
     button {
       border: 1px solid var(--silver);
@@ -156,9 +150,7 @@
       font-size: 13px;
     }
 
-    .toolbar button:hover {
-      background: #303740;
-    }
+    .toolbar button:hover { background: #303740; }
 
     #message {
       min-height: 22px;
@@ -167,9 +159,7 @@
       font-size: 13px;
     }
 
-    #message.error {
-      color: var(--danger);
-    }
+    #message.error { color: var(--danger); }
 
     .viewer {
       min-height: 430px;
@@ -183,7 +173,7 @@
     iframe {
       display: block;
       width: 100%;
-      height: 600px;
+      height: 650px;
       border: 0;
       background: #fff;
     }
@@ -205,6 +195,16 @@
       margin-bottom: 9px;
     }
 
+    .response-text {
+      margin: 0;
+      padding: 24px;
+      white-space: pre-wrap;
+      overflow-wrap: anywhere;
+      color: #eee;
+      background: #101317;
+      min-height: 430px;
+    }
+
     footer {
       padding: 28px 15px;
       text-align: center;
@@ -213,22 +213,15 @@
     }
 
     @media (max-width: 600px) {
-      main {
-        margin-top: 40px;
-      }
+      main { margin-top: 40px; }
 
-      .address-row {
-        flex-direction: column;
-      }
+      .address-row { flex-direction: column; }
 
-      .address-row button {
-        padding: 14px;
-      }
+      .address-row button { padding: 14px; }
 
-      .viewer,
-      .empty {
-        min-height: 330px;
-      }
+      .viewer, .empty { min-height: 330px; }
+
+      .toolbar { flex-wrap: wrap; }
     }
   </style>
 </head>
@@ -296,8 +289,9 @@
     const forwardButton = document.getElementById("forwardButton");
     const reloadButton = document.getElementById("reloadButton");
 
-    let history = [];
+    let pageHistory = [];
     let historyIndex = -1;
+    let activeRequest = null;
 
     async function checkStatus() {
       try {
@@ -307,7 +301,8 @@
         const data = await response.json();
 
         statusDot.classList.add("online");
-        statusText.textContent = `${data.name} ${data.version} ONLINE`;
+        statusText.textContent =
+          `${data.name} ${data.version} ONLINE`;
       } catch {
         statusDot.classList.remove("online");
         statusText.textContent = "ENGINE OFFLINE";
@@ -319,28 +314,76 @@
       message.classList.toggle("error", isError);
     }
 
+    function escapeAttribute(value) {
+      return String(value).replace(/[&"<]/g, (character) => ({
+        "&": "&amp;",
+        '"': "&quot;",
+        "<": "&lt;"
+      })[character]);
+    }
+
     function showContent(data) {
       viewer.replaceChildren();
 
-      const frame = document.createElement("iframe");
-      frame.title = "RepTech response viewer";
-      frame.setAttribute("sandbox", "allow-forms allow-scripts");
-
-      if (data.contentType.includes("text/html")) {
-        frame.srcdoc = data.content;
-      } else {
+      if (!data.contentType.includes("text/html")) {
         const pre = document.createElement("pre");
+        pre.className = "response-text";
         pre.textContent = data.content;
-        pre.style.cssText =
-          "margin:0;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;background:#101317;min-height:430px;";
         viewer.appendChild(pre);
         return;
       }
 
+      const frame = document.createElement("iframe");
+      frame.title = "RepTech HTML preview";
+
+      // Scripts can run, but the page has an isolated origin.
+      // It cannot access the parent page or make network API calls.
+      frame.setAttribute("sandbox", "allow-scripts");
+
+      const baseUrl = escapeAttribute(data.url);
+
+      const securityPolicy = `
+        <meta http-equiv="Content-Security-Policy"
+          content="
+            default-src https: data: blob:;
+            img-src https: data: blob:;
+            style-src https: 'unsafe-inline' data:;
+            script-src https: 'unsafe-inline';
+            connect-src 'none';
+            object-src 'none';
+            frame-src 'none';
+            form-action 'none';
+            base-uri https:;
+          ">
+      `;
+
+      const baseElement =
+        `<base href="${baseUrl}" target="_self">`;
+
+      let html = data.content.replace(
+        /<base\b[^>]*>/gi,
+        ""
+      );
+
+      if (/<head\b[^>]*>/i.test(html)) {
+        html = html.replace(
+          /<head\b[^>]*>/i,
+          (head) => `${head}${securityPolicy}${baseElement}`
+        );
+      } else {
+        html = `${securityPolicy}${baseElement}${html}`;
+      }
+
+      frame.srcdoc = html;
       viewer.appendChild(frame);
     }
 
     async function connect(url, addToHistory = true) {
+      if (activeRequest) activeRequest.abort();
+
+      const controller = new AbortController();
+      activeRequest = controller;
+
       button.disabled = true;
       showMessage("Connecting...");
 
@@ -350,7 +393,8 @@
           headers: {
             "Content-Type": "application/json"
           },
-          body: JSON.stringify({ url })
+          body: JSON.stringify({ url }),
+          signal: controller.signal
         });
 
         const data = await response.json();
@@ -364,42 +408,45 @@
         showMessage(`Connected · HTTP ${data.status}`);
 
         if (addToHistory) {
-          history = history.slice(0, historyIndex + 1);
-          history.push(data.url);
-          historyIndex = history.length - 1;
+          pageHistory = pageHistory.slice(0, historyIndex + 1);
+          pageHistory.push(data.url);
+          historyIndex = pageHistory.length - 1;
         }
       } catch (error) {
+        if (error.name === "AbortError") return;
         showMessage(error.message || "Something went wrong.", true);
       } finally {
-        button.disabled = false;
+        if (activeRequest === controller) {
+          activeRequest = null;
+          button.disabled = false;
+        }
       }
     }
 
     form.addEventListener("submit", (event) => {
       event.preventDefault();
 
-      if (!input.value.trim()) return;
-
-      connect(input.value.trim());
+      const url = input.value.trim();
+      if (url) connect(url);
     });
 
     backButton.addEventListener("click", () => {
       if (historyIndex > 0) {
         historyIndex--;
-        connect(history[historyIndex], false);
+        connect(pageHistory[historyIndex], false);
       }
     });
 
     forwardButton.addEventListener("click", () => {
-      if (historyIndex < history.length - 1) {
+      if (historyIndex < pageHistory.length - 1) {
         historyIndex++;
-        connect(history[historyIndex], false);
+        connect(pageHistory[historyIndex], false);
       }
     });
 
     reloadButton.addEventListener("click", () => {
       if (historyIndex >= 0) {
-        connect(history[historyIndex], false);
+        connect(pageHistory[historyIndex], false);
       }
     });
 
