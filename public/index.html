@@ -2,333 +2,408 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>RepTech</title>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="theme-color" content="#08090b">
+  <title>RepTech Proxy</title>
 
-<style>
-:root {
---bg: #08090b;
---panel: #15171b;
---purple: #aeb8c4;
---bright: #e8f0f8;
---text: #f2f4f7;
---muted: #929ba6;
---border: #343b45;
-}
+  <style>
+    :root {
+      --bg: #08090b;
+      --panel: #15171b;
+      --silver: #aeb8c4;
+      --bright: #e8f0f8;
+      --text: #f2f4f7;
+      --muted: #929ba6;
+      --border: #343b45;
+      --danger: #ff7777;
+    }
 
-* {
-  box-sizing: border-box;
-  margin: 0;
-  padding: 0;
-}
+    * {
+      box-sizing: border-box;
+    }
 
-body {
-  background: var(--bg);
-  color: var(--text);
-  font-family: Inter, Arial, sans-serif;
-  min-height: 100vh;
-}
+    body {
+      margin: 0;
+      min-height: 100vh;
+      background: var(--bg);
+      color: var(--text);
+      font-family: Arial, Helvetica, sans-serif;
+    }
 
-header {
-  height: 76px;
-  border-bottom: 1px solid var(--border);
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-  padding: 0 7%;
-}
+    header {
+      height: 72px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 6%;
+      border-bottom: 1px solid var(--border);
+      background: #0d0f12;
+    }
 
-.brand {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  font-weight: 800;
-  letter-spacing: 2px;
-  font-size: 17px;
-}
+    .brand {
+      font-size: 21px;
+      font-weight: 800;
+      letter-spacing: 2px;
+    }
 
-.logo {
-  color: var(--purple);
-  font-size: 28px;
-}
+    .brand span {
+      color: var(--silver);
+    }
 
-.version {
-  color: var(--muted);
-  font-size: 11px;
-}
+    .status {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      color: var(--muted);
+      font-size: 12px;
+    }
 
-.status {
-  color: #c19aff;
-  font-size: 11px;
-  letter-spacing: 1px;
-}
+    .status-dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: #777;
+    }
 
-.status::before {
-  content: "";
-  display: inline-block;
-  width: 7px;
-  height: 7px;
-  background: #9b5cff;
-  border-radius: 50%;
-  margin-right: 8px;
-}
+    .status-dot.online {
+      background: #8bd6a4;
+      box-shadow: 0 0 10px #8bd6a455;
+    }
 
-main {
-  width: min(850px, 90%);
-  margin: 90px auto;
-}
+    main {
+      width: min(1050px, 90%);
+      margin: 65px auto 40px;
+    }
 
-.hero {
-  text-align: center;
-  margin-bottom: 45px;
-}
+    .intro {
+      text-align: center;
+      margin-bottom: 34px;
+    }
 
-.hero h1 {
-  font-size: clamp(35px, 7vw, 58px);
-  letter-spacing: 5px;
-  background: linear-gradient(90deg, #fff, #a66aff);
-  background-clip: text;
-  color: transparent;
-}
+    .intro h1 {
+      font-size: clamp(32px, 5vw, 48px);
+      margin: 0 0 12px;
+      letter-spacing: 2px;
+    }
 
-.hero p {
-  color: var(--muted);
-  margin-top: 13px;
-  font-size: 14px;
-}
+    .intro p {
+      color: var(--muted);
+      margin: 0;
+      line-height: 1.6;
+    }
 
-.search-panel {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 14px;
-  padding: 25px;
-  box-shadow: 0 15px 60px #0008;
-}
+    .browser {
+      background: var(--panel);
+      border: 1px solid var(--border);
+      border-radius: 14px;
+      padding: 18px;
+    }
 
-.label {
-  color: var(--bright);
-  font-size: 11px;
-  letter-spacing: 2px;
-  margin-bottom: 14px;
-}
+    .address-row {
+      display: flex;
+      gap: 10px;
+    }
 
-.input-row {
-  display: flex;
-  gap: 10px;
-}
+    input {
+      min-width: 0;
+      flex: 1;
+      padding: 15px;
+      border-radius: 8px;
+      border: 1px solid var(--border);
+      background: #090b0e;
+      color: var(--text);
+      outline: none;
+      font-size: 14px;
+    }
 
-input {
-  min-width: 0;
-  flex: 1;
-  background: #090711;
-  border: 1px solid var(--border);
-  padding: 16px;
-  border-radius: 8px;
-  color: white;
-  outline: none;
-  font-size: 14px;
-}
+    input:focus {
+      border-color: var(--silver);
+    }
 
-input:focus {
-  border-color: var(--purple);
-}
+    button {
+      border: 1px solid var(--silver);
+      border-radius: 8px;
+      background: var(--silver);
+      color: #101317;
+      padding: 0 23px;
+      font-weight: 800;
+      cursor: pointer;
+      transition: 0.2s;
+    }
 
-button {
-  background: #dce5ee;
-  border: 1px solid #ffffff;
-  color: #08090b;
-  padding: 0 24px;
-  border-radius: 8px;
-  font-weight: bold;
-  cursor: pointer;
-  transition: .2s;
-}
+    button:hover {
+      background: var(--bright);
+      border-color: var(--bright);
+    }
 
-button:hover {
-  background: #ffffff;
-  transform: translateY(-2px);
-}
+    button:disabled {
+      opacity: 0.5;
+      cursor: wait;
+    }
 
-button:disabled {
-  opacity: .6;
-  cursor: wait;
-  transform: none;
-}
+    .toolbar {
+      display: flex;
+      gap: 8px;
+      margin-top: 14px;
+    }
 
-.notice {
-  color: var(--muted);
-  font-size: 11px;
-  margin-top: 13px;
-}
+    .toolbar button {
+      padding: 9px 14px;
+      background: #20242a;
+      color: var(--text);
+      border-color: var(--border);
+      font-size: 13px;
+    }
 
-.dashboard {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
-  gap: 15px;
-  margin-top: 25px;
-}
+    .toolbar button:hover {
+      background: #303740;
+    }
 
-.card {
-  background: var(--panel);
-  border: 1px solid var(--border);
-  padding: 22px;
-  border-radius: 12px;
-  min-height: 125px;
-}
+    #message {
+      min-height: 22px;
+      margin: 13px 2px 5px;
+      color: var(--muted);
+      font-size: 13px;
+    }
 
-.card h3 {
-  color: var(--muted);
-  font-size: 11px;
-  letter-spacing: 1.5px;
-  margin-bottom: 17px;
-}
+    #message.error {
+      color: var(--danger);
+    }
 
-.card strong {
-  font-size: 17px;
-}
+    .viewer {
+      min-height: 430px;
+      margin-top: 14px;
+      overflow: hidden;
+      border: 1px solid var(--border);
+      border-radius: 9px;
+      background: #fff;
+    }
 
-.purple {
-  color: var(--bright);
-}
+    iframe {
+      display: block;
+      width: 100%;
+      height: 600px;
+      border: 0;
+      background: #fff;
+    }
 
-.activity {
-  margin-top: 20px;
-  background: var(--panel);
-  border: 1px solid var(--border);
-  border-radius: 12px;
-  padding: 22px;
-}
+    .empty {
+      min-height: 430px;
+      display: grid;
+      place-items: center;
+      padding: 30px;
+      text-align: center;
+      color: #747e89;
+      background: #101317;
+    }
 
-.activity h3 {
-  font-size: 12px;
-  letter-spacing: 1px;
-  margin-bottom: 20px;
-}
+    .empty strong {
+      display: block;
+      color: #cbd3dc;
+      font-size: 18px;
+      margin-bottom: 9px;
+    }
 
-.log {
-  color: var(--muted);
-  font-size: 12px;
-  padding: 10px 0;
-  border-top: 1px solid var(--border);
-}
+    footer {
+      padding: 28px 15px;
+      text-align: center;
+      color: var(--muted);
+      font-size: 12px;
+    }
 
-footer {
-  text-align: center;
-  color: #D0D0D0;
-  font-size: 11px;
-  padding: 35px;
-}
+    @media (max-width: 600px) {
+      main {
+        margin-top: 40px;
+      }
 
-@media(max-width: 550px) {
-  header { padding: 0 5%; }
-  main { margin: 55px auto; }
-  .input-row { flex-direction: column; }
-  button { padding: 15px; }
-  .dashboard { grid-template-columns: 1fr; }
-}
-</style>
+      .address-row {
+        flex-direction: column;
+      }
+
+      .address-row button {
+        padding: 14px;
+      }
+
+      .viewer,
+      .empty {
+        min-height: 330px;
+      }
+    }
+  </style>
 </head>
 
 <body>
+  <header>
+    <div class="brand">REP<span>TECH</span></div>
 
-<header>
-  <div class="brand">
-    <span class="logo">◈</span>
-    RepTech
-    <span class="version">v0.1</span>
-  </div>
-  <div class="status">INTERFACE ONLINE</div>
-</header>
-
-<main>
-
-  <section class="hero">
-    <h1>RepTech</h1>
-    <p>A new gateway to the web.</p>
-  </section>
-
-  <section class="search-panel">
-    <div class="label">DESTINATION ADDRESS</div>
-
-    <form class="input-row" id="proxyForm">
-      <input
-        id="urlInput"
-        type="url"
-        placeholder="https://example.com"
-        required
-      >
-      <button id="connectBtn" type="submit">
-        CONNECT →
-      </button>
-    </form>
-
-    <p class="notice" id="notice">
-      Interface preview · Proxy engine not connected.
-    </p>
-  </section>
-
-  <section class="dashboard">
-    <div class="card">
-      <h3>CONNECTION STATUS</h3>
-      <strong class="purple" id="connection">
-        DISCONNECTED
-      </strong>
+    <div class="status">
+      <span class="status-dot" id="statusDot"></span>
+      <span id="statusText">CHECKING ENGINE</span>
     </div>
+  </header>
 
-    <div class="card">
-      <h3>PROXY ENGINE</h3>
-      <strong>NOT INSTALLED</strong>
-    </div>
-  </section>
+  <main>
+    <section class="intro">
+      <h1>REPTECH PROXY</h1>
+      <p>A private, controlled browsing request interface.</p>
+    </section>
 
-  <section class="activity">
-    <h3>◈ ACTIVITY LOG</h3>
-    <div class="log" id="activity">
-      [SYSTEM] RepTech initialized.
-    </div>
-  </section>
+    <section class="browser">
+      <form id="proxyForm" class="address-row">
+        <input
+          id="urlInput"
+          type="url"
+          placeholder="https://example.com"
+          autocomplete="url"
+          required
+        >
+        <button id="connectButton" type="submit">CONNECT</button>
+      </form>
 
-</main>
+      <div class="toolbar">
+        <button type="button" id="backButton">← BACK</button>
+        <button type="button" id="forwardButton">FORWARD →</button>
+        <button type="button" id="reloadButton">↻ RELOAD</button>
+      </div>
 
-<footer>
-  © 2027 RepTechX
-</footer>
+      <p id="message" role="status">Ready.</p>
 
-<script>
-const form = document.getElementById("proxyForm");
-const input = document.getElementById("urlInput");
-const connection = document.getElementById("connection");
-const activity = document.getElementById("activity");
-const notice = document.getElementById("notice");
-const button = document.getElementById("connectBtn");
+      <div class="viewer" id="viewer">
+        <div class="empty">
+          <div>
+            <strong>REPTECH READY</strong>
+            Enter an allowed HTTPS address to begin.
+          </div>
+        </div>
+      </div>
+    </section>
+  </main>
 
-form.addEventListener("submit", (event) => {
-  event.preventDefault();
+  <footer>© 2027 RepTechX</footer>
 
-  const url = input.value.trim();
+  <script>
+    const form = document.getElementById("proxyForm");
+    const input = document.getElementById("urlInput");
+    const button = document.getElementById("connectButton");
+    const message = document.getElementById("message");
+    const viewer = document.getElementById("viewer");
 
-  try {
-    const parsed = new URL(url);
+    const statusDot = document.getElementById("statusDot");
+    const statusText = document.getElementById("statusText");
 
-    if (!["http:", "https:"].includes(parsed.protocol)) {
-      throw new Error("Unsupported protocol");
+    const backButton = document.getElementById("backButton");
+    const forwardButton = document.getElementById("forwardButton");
+    const reloadButton = document.getElementById("reloadButton");
+
+    let history = [];
+    let historyIndex = -1;
+
+    async function checkStatus() {
+      try {
+        const response = await fetch("/api/status");
+        if (!response.ok) throw new Error("Offline");
+
+        const data = await response.json();
+
+        statusDot.classList.add("online");
+        statusText.textContent = `${data.name} ${data.version} ONLINE`;
+      } catch {
+        statusDot.classList.remove("online");
+        statusText.textContent = "ENGINE OFFLINE";
+      }
     }
 
-    connection.textContent = "ENGINE OFFLINE";
-    notice.textContent =
-      "Destination validated. Proxy engine is not connected.";
+    function showMessage(text, isError = false) {
+      message.textContent = text;
+      message.classList.toggle("error", isError);
+    }
 
-    activity.textContent =
-      "[SYSTEM] Destination entered: " + parsed.hostname;
+    function showContent(data) {
+      viewer.replaceChildren();
 
-  } catch {
-    connection.textContent = "INVALID URL";
-    notice.textContent = "Please enter a valid HTTP or HTTPS URL.";
-    activity.textContent = "[ERROR] Invalid destination.";
-  }
-});
-</script>
+      const frame = document.createElement("iframe");
+      frame.title = "RepTech response viewer";
+      frame.setAttribute("sandbox", "allow-forms allow-scripts");
 
+      if (data.contentType.includes("text/html")) {
+        frame.srcdoc = data.content;
+      } else {
+        const pre = document.createElement("pre");
+        pre.textContent = data.content;
+        pre.style.cssText =
+          "margin:0;padding:24px;white-space:pre-wrap;overflow-wrap:anywhere;color:#eee;background:#101317;min-height:430px;";
+        viewer.appendChild(pre);
+        return;
+      }
+
+      viewer.appendChild(frame);
+    }
+
+    async function connect(url, addToHistory = true) {
+      button.disabled = true;
+      showMessage("Connecting...");
+
+      try {
+        const response = await fetch("/api/proxy", {
+          method: "POST",
+          headers: {
+            "Content-Type": "application/json"
+          },
+          body: JSON.stringify({ url })
+        });
+
+        const data = await response.json();
+
+        if (!response.ok) {
+          throw new Error(data.error || "The request failed.");
+        }
+
+        showContent(data);
+        input.value = data.url;
+        showMessage(`Connected · HTTP ${data.status}`);
+
+        if (addToHistory) {
+          history = history.slice(0, historyIndex + 1);
+          history.push(data.url);
+          historyIndex = history.length - 1;
+        }
+      } catch (error) {
+        showMessage(error.message || "Something went wrong.", true);
+      } finally {
+        button.disabled = false;
+      }
+    }
+
+    form.addEventListener("submit", (event) => {
+      event.preventDefault();
+
+      if (!input.value.trim()) return;
+
+      connect(input.value.trim());
+    });
+
+    backButton.addEventListener("click", () => {
+      if (historyIndex > 0) {
+        historyIndex--;
+        connect(history[historyIndex], false);
+      }
+    });
+
+    forwardButton.addEventListener("click", () => {
+      if (historyIndex < history.length - 1) {
+        historyIndex++;
+        connect(history[historyIndex], false);
+      }
+    });
+
+    reloadButton.addEventListener("click", () => {
+      if (historyIndex >= 0) {
+        connect(history[historyIndex], false);
+      }
+    });
+
+    checkStatus();
+  </script>
 </body>
 </html>

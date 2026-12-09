@@ -1,9 +1,9 @@
 
 {
   "name": "reptech-proxy",
-  "version": "0.3.0",
+  "version": "0.4.0",
   "private": true,
-  "description": "RepTech web application",
+  "description": "RepTech Proxy",
   "main": "server.js",
   "scripts": {
     "start": "node server.js",
@@ -13,7 +13,7 @@
     "node": ">=20"
   },
   "dependencies": {
-    "express": "^5.1.0",
-    "dotenv": "^16.4.7"
+    "dotenv": "^16.4.7",
+    "express": "^5.1.0"
   }
 }
